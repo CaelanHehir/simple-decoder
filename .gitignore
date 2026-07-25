@@ -1,0 +1,12 @@
+.venv
+
+.uv_cache
+.hf_cache
+.mypy_cache
+
+__pycache__
+
+output
+
+input2
+moulinette
