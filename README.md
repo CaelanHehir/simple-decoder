@@ -5,7 +5,7 @@ Arthur C. Clarke once said that any sufficiently advanced technology is indistin
 
 These days, people all over the world are using AI for their day to day tasks, growing more and more dependant on this new technology. Some even believe they've built an emotional or romantic connection with ChatGPT, which, to those who know anything about Language Models, clearly shows the disconnect between how the technology actually works, and how the average person perceives it.
 
-Despite how it may seem though, LLMs do not run on rainbows and fairy dust, but rather on probabilities, and throughout this project we learn how to influence these probabilities to constrain the model to a specific output.
+Despite how it may seem, LLMs do not run on rainbows and fairy dust, but rather on probabilities, and throughout this project we learn how to influence these probabilities to constrain the model to a specific output.
 
 
 
