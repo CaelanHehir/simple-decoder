@@ -254,9 +254,9 @@ While unsightly, it gets the job done... I also just couldn't be bothered to imp
 
 
 ## Performance Analysis
-Throughout the testing period, the final solution was able to guarantee a valid output every time. However, the content of the created JSON object was not always 100% correct. It sometimes uses integers when the given function (1 instead of 1.0), and occasionally makes up non-existant keys to add into the parameter values.
+Throughout the testing period, the final solution was able to guarantee a valid output every time. However, the content of the created JSON object was not always 100% correct. It sometimes uses integers when the given function requires a float (1 instead of 1.0), and occasionally makes up non-existant keys to add into the parameter values.
 
-Luckily, verifying that the object's content is corrent is beyond the scope of this project, and the accuracy for function selection and argument extraction is flawless, which is enough for this project.
+Luckily, verifying that the object's content is correct is beyond the scope of this project, and the accuracy for function selection and argument extraction is flawless, which is enough for this project.
 
 
 
