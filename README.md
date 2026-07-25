@@ -53,7 +53,7 @@ Desired output: "Flour, eggs, milk, butter"
 Model output: "The ingredients needed to make a crepe are: Flour, eggs, milk, and butter. First, whisk eggs and milk in a large mixing bowl. Add flower and melted butter, and continue mixing until the batter is smooth. Then pour the batter evenly into a lightly heated pan..."
 ```
 
-As you can see, language models are like serial overachievers who always end up doing too much, so we need to intervene in the token generation process if we want it to follow specific rules. Right after where the model calculates the probabilities for the next token, we can look through them and see which tokens would be valid for our desired output, and which would not. We then modify the score for the unwanted tokens, setting them to -$\infty$. This way, the undesired tokens will never be chosen by the model, and we guarantee a valid output.
+As you can see, language models are like serial overachievers who always end up doing too much, so we need to intervene in the token generation process if we want it to follow specific rules. Right after where the model calculates the probabilities for the next token, we can look through them and see which tokens would be valid for our desired output, and which would not. We then modify the score for the unwanted tokens, setting them to - $\infty$. This way, the undesired tokens will never be chosen by the model, and we guarantee a valid output.
 
 For this project, the desired format is a valid json object containing the given prompt, the name of a function to call, and what parameters to call it with, which should look something like this:
 ```json
