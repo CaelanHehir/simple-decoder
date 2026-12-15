@@ -45,7 +45,7 @@ def main() -> None:
     message = ""
     while True:
         subprocess.call("clear")
-        print("=== Call me Maybe ===\n")
+        print("=== Simple Decoder ===\n")
         print("Menu:\n1. Generate responses\n2. Modify flags\n"
               "3. Read output file\n0. Exit\n")
         if message:

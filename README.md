@@ -1,6 +1,21 @@
-*This project has been created as part of the 42 curriculum by chehir*
+# Simple Decoder
 
-# Introduction
+Constrained decoding pipeline for forcing a small local LLM (`Qwen/Qwen3-0.6B`) to emit valid JSON function calls at the token level. Logit masking enforces the JSON template and valid function names, while brace-depth tracking handles parameter values.
+
+## Quickstart
+
+**Prerequisites:** Python 3.12 and `uv`.
+
+```bash
+make install
+make run
+```
+
+This opens an interactive CLI where you can generate function calls from the input prompts, adjust flags (`--functions_definition`, `--input`, `--output`, `--verbose`), and view the generated JSON output. Run `make lint` to check formatting and types (`flake8` + `mypy --strict`).
+
+---
+
+## Introduction
 Arthur C. Clarke once said that any sufficiently advanced technology is indistinguishable from magic, and while he may not have lived to see the day that our society would be overrun over by incomprehensible machine entities, I am witnessing it happen in real time and can confirm that he was on to something.
 
 These days, people all over the world are using AI for their day to day tasks, growing more and more dependant on this new technology. Some even believe they've built an emotional or romantic connection with ChatGPT, which, to those who know anything about Language Models, clearly shows the disconnect between how the technology actually works, and how the average person perceives it.
@@ -11,7 +26,7 @@ Despite how it may seem, LLMs do not run on rainbows and fairy dust, but rather 
 
 
 # Description
-Call Me Maybe (the project, not the 2011 hit pop song by Carly Rae Jepsen) is about influencing probabilties, but what does this mean in practice? Fret not, because after spending a few days bashing my head against my computer screen, I have found the answer.
+Simple Decoder is about influencing probabilities, but what does this mean in practice? Fret not, because after spending a few days bashing my head against my computer screen, I have found the answer.
 
 **Large Language Models** do not understand words, despite what the name might suggest. Instead, they convert words and symbols into **tokens**. A **token** is simply a number that corresponds to a word, or a part of a word, or a symbol, or multiple symbols. For example:
 ```bash
@@ -115,7 +130,7 @@ Once that's done, we can get onto the fun part: running the program! To do this,
 
 Example output:
 ```console
-=== Call me Maybe ===
+=== Simple Decoder ===
 
 Menu:
 1. Generate responses
@@ -263,11 +278,11 @@ Luckily, verifying that the object's content is correct is beyond the scope of t
 ## Challenges Faced
 As it turns out, the logistics of this project made it quite difficult to work on.
 
-Firstly, running the project on the computers available to us at our 42 campus was a challenge. The main problem is that there are around 6GB of dependencies to install, but the computers only have 4.5GB of storage space. To get around this, I configured the Makefile to create the `uv` and `huggingface` caches to be created at the repository root instead of the computer's cache, and worked on the project from within the computer's temporary storage folder '`goinfre`'.
+Firstly, running the project under tight local storage constraints was a challenge. There are around 6GB of dependencies and model weights to install, so to keep things self-contained and easy to move to a temporary partition, I configured the Makefile to place the `uv` and `huggingface` caches at the repository root instead of the system cache directory.
 
 This way, I was able to install the dependencies and start working on the project, only to be met with a plight I didn't think I'd ever have to deal with as a proud member of the gen Z community: ***long loading times.***
 
-To my absolute dismay, and despite my attempts at optimization, running the project on the school computers takes quite a long time, which made updating the project and running tests on its output extremely tedious. Unlike the previous issue, I was not able to find a solution to this.
+To my absolute dismay, and despite my attempts at optimization, running the model locally on CPU takes quite a long time, which made updating the project and running tests on its output extremely tedious. Unlike the previous issue, I was not able to find a solution to this.
 
 That aside, I also struggled with understanding what was required of me for this project, and how to go about implementing a solution. There was a lot of new information to absorb, so it took me a few days to even start working on it. That said, learning about how language models work was fun and rewarding, so it was worth the struggle.
 
