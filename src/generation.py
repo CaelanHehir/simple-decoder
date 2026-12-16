@@ -93,13 +93,19 @@ def get_stage(state: Gen_State) -> Stage:
         return Stage.DONE
 
 
-def generation_loop(model: Small_LLM_Model, state: Gen_State) -> list[int]:
+def generation_loop(model: Small_LLM_Model, state: Gen_State,
+                    verbose: bool) -> list[int]:
     """ Generates a response one token at a time until reaching DONE stage """
     generated_ids: list[int] = []
+
+    if verbose:
+        print("Model output: ", end="", flush=True)
 
     cap = 500
     while state.stage != Stage.DONE and len(generated_ids) < cap:
         new_token = generate_token(model, state, generated_ids)
+        if verbose:
+            print(model.decode([new_token]), end="", flush=True)
         generated_ids.append(new_token)
 
         state.index += 1
@@ -129,6 +135,9 @@ def generation_loop(model: Small_LLM_Model, state: Gen_State) -> list[int]:
                             break
             state.param_value_pos += 1
         state.stage = get_stage(state)
+
+    if verbose:
+        print()
 
     return generated_ids
 
@@ -173,11 +182,8 @@ def generate_response(model: Small_LLM_Model,
                       function_candidate_indexes=candidates,
                       param_key_tokens=param_template)
 
-    generated_ids: list[int] = generation_loop(model, state)
+    generated_ids: list[int] = generation_loop(model, state, verbose)
 
     output = model.decode(generated_ids)
-
-    if verbose:
-        print(f"Generated response: {output}")
 
     return output
