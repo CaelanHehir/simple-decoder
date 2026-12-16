@@ -1,0 +1,42 @@
+# Benchmark & Ablation Study
+Simple decoder was the first project I worked on in my journey to understanding LLMs. It was difficult, but I made a valiant effort, learned a lot, and ended up with a functional finished product. That said, after coming back to it months later I felt the need to improve some things, so here we are.
+
+While there is much to be said about the quality of the state machine I had come up with, this file will specifically cover the observations I made regarding performance, and what I did to improve it.
+
+
+## Setup
+- **Model:** `Qwen/Qwen3-0.6B`
+- **Dataset:** `data/input/function_calling_tests.json` (11 prompts, 5 functions)
+- **Metric:** End-to-end generation time across all 11 prompts (excludes model loading)
+- **Device:** CUDA - NVIDIA GeForce RTX 2060 6GB (`float16`, CUDA 12.2) / Intel Core i7-10750H (WSL2 Ubuntu)
+
+
+## Observations
+For the original school project, we were required to use a provided `llm_sdk` wrapper around Hugging Face `transformers`. While it kept the interface simple, a quick look through the code raised two glaring issues:
+- **No KV cache:** To predict the next token, the model computes internal Key and Value vectors for every token in the sequence so it can attend to past context. Because the wrapper wasn't caching these vectors (`past_key_values`), it had to re-run the entire context through the model from scratch on every single step, instead of only processing the newest token.
+- **Tensor conversion:** On every generation step, the SDK was converting the tensor of logits for every token in the model's vocabulary (around 150k elements) into a list of logits, before looping over the list to convert each element to a float (they were already stored as floats). I then needed to loop through this list again to mask unwanted logits in the constrained decoding process.
+
+Now, while my own code was (for the most part) not responsible for the poor performance, that's not to say it was good either:
+- **Unnecessary work:** For deterministic parts of the JSON structure (`{"prompt": ..., "name": ` and `, "parameters": `), the loop still had the model generate the content token-by-token instead of autocompleting with the fixed tokens manually.
+- **Lax constraints:** Despite the sheer size of the evil state machine I created, it still failed to constrain parameter values to the chosen function's schema.
+- **Incomplete context:** Function descriptions from the input file were not being fed into the model, and prompts were being sent as raw text rather than using the model's chat template.
+
+Safe to say, there was some work to be done.
+
+
+## Ablation Results
+| Step | Change | Total Time | Avg / Prompt | Speedup | Valid JSON | Function choice | Content accuracy |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| 0 | Baseline (`llm_sdk`, no KV cache, Python logit masking) | 57.42s | 5.22s | 1.0x | 11/11 | 11/11 | 10/11 |
+| 1 | + KV caching (`past_key_values`) | - | - | - | - | - | - |
+| 2 | + PyTorch tensor masking & `argmax` | - | - | - | - | - | - |
+| 3 | + Single-pass prefill for fixed template chunks | - | - | - | - | - | - |
+| 4 | + Schema-constrained parameters & chat template | - | - | - | - | - | - |
+
+
+## Notes
+
+### Step 0 - Baseline
+- Output saved in [data/output/function_calls.json](./benchmark_results/baseline/function_calls.json).
+- **11/11** valid JSON, **11/11** correct function names and parameter keys.
+- **1 semantic miss** on prompt 10 (*"Replace all vowels in 'Programming is fun' with asterisks"*): generated `"regex": ".*[aeiouAEIOU].*"` and `"replacement": "asterisks"` instead of `[aeiouAEIOU]` and `"*"`.
