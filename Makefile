@@ -2,19 +2,15 @@ SRC = src
 EXE = $(SRC)
 
 VENV = .venv
-PYTHON = $(VENV)/bin/python3.12
+PYTHON = $(VENV)/bin/python
 
-UV_CACHE = .uv_cache
 HF_CACHE = .hf_cache
-
-UV_CACHE_DIR = $(CURDIR)/$(UV_CACHE)
 HF_CACHE_DIR = $(CURDIR)/$(HF_CACHE)
 
-UV_SETUP = UV_CACHE_DIR="$(UV_CACHE_DIR)" UV_LINK_MODE=copy
 HF_SETUP = HF_HOME="$(HF_CACHE_DIR)" HUGGINGFACE_HUB_CACHE="$(HF_CACHE_DIR)/hub" TRANSFORMERS_CACHE="$(HF_CACHE_DIR)/transformers"
 
 
-TRASH = $(SRC)/__pycache__ llm_sdk/__pycache__ __pycache__ $(VENV) .mypy_cache data/output .uv_cache
+TRASH = $(SRC)/__pycache__ $(SRC)/llm_sdk/__pycache__ __pycache__ $(VENV) .mypy_cache data/output
 
 MYPY_FLAGS = --strict --no-error-summary
 
@@ -27,27 +23,10 @@ BOLD = \033[1m
 SUCCESS = \033[1;92m
 RESET = \033[0m
 
+.PHONY: install run lint debug clean cache_clean
+
 install:
-	@echo "$(BOLD)Initializing project environment:$(RESET)"
-
-	@echo "$(YELLOW)Creating virtual environment...$(RESET)"
-	@$(UV_SETUP) $(HF_SETUP) \
-		uv venv $(VENV) --clear > /dev/null 2>&1
-	@echo "$(GREEN)Virtual environment setup complete$(RESET)"
-
-	@bash -c '\
-		$(UV_SETUP) $(HF_SETUP) UV_PROJECT_ENVIRONMENT="$(VENV)" \
-		uv sync > /dev/null 2>&1 & pid=$$!; \
-		spin="-\|/"; i=0; \
-		while kill -0 $$pid 2>/dev/null; do \
-			printf "\r$(YELLOW)[%s] Installing dependencies...$(RESET)" "$${spin:$$((i % 4)):1}"; \
-			i=$$((i + 1)); \
-			sleep 0.1; \
-		done; \
-		wait $$pid'
-
-	@echo "\n$(GREEN)All dependencies successfully installed$(RESET)"
-	@echo "\n$(SUCCESS)Project can now be run safely!$(RESET)"
+	@uv sync
 
 run:
 	@$(HF_SETUP) uv run python -m $(EXE) $(FLAGS)
@@ -88,6 +67,6 @@ clean:
 
 cache_clean:
 	@echo "$(YELLOW)Initiating cache cleanup operation...$(RESET)"
-	@echo "Deleting $(RED)$(UV_CACHE), $(HF_CACHE)$(RESET)"
-	@rm -rf $(UV_CACHE_DIR) $(HF_CACHE_DIR)
+	@echo "Deleting $(RED)$(HF_CACHE)$(RESET)"
+	@rm -rf $(HF_CACHE_DIR)
 	@echo "$(SUCCESS)\nCache cleanup complete!$(RESET)"
