@@ -3,7 +3,7 @@ from math import inf
 from enum import Enum
 from typing import Any
 from pydantic import BaseModel, Field
-from .llm_sdk import Small_LLM_Model
+from .llm_sdk.small_llm import Small_LLM_Model
 
 
 class Stage(Enum):
