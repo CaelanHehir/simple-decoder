@@ -1,7 +1,6 @@
 import re
 import json
 from typing import Any
-from os import makedirs
 from pathlib import Path
 
 
@@ -50,26 +49,38 @@ def get_prompts(file: str) -> list[str]:
     return prompts
 
 
-def write_to_output_file(file_path: str, outputs: list[str]
-                         ) -> tuple[bool, str]:
+def write_to_output_file(file_path: str, outputs: list[str],
+                         run_time: float) -> tuple[bool, str]:
     """ Writes the model's json object to the output file """
-    makedirs(Path(file_path).parent, exist_ok=True)
-    success = True
-    message = "Output generated successfully"
-    json_outputs = []
+    Path(file_path).parent.mkdir(parents=True, exist_ok=True)
+    results: list[dict[str, Any]] = []
+    errors: list[str] = []
+
     for output in outputs:
         try:
-            json_outputs.append(json.loads(output))
-        except json.decoder.JSONDecodeError:
+            results.append(json.loads(output))
+        except json.JSONDecodeError:
             fixed = re.sub(r'\\(?!["\\/bfnrtu])', r'\\\\', output)
             try:
-                json_outputs.append(json.loads(fixed))
-            except json.decoder.JSONDecodeError:
-                message = ("Error writing output to file."
-                           f"\nOccurred in: {output}")
-                success = False
+                results.append(json.loads(fixed))
+            except json.JSONDecodeError:
+                errors.append(output)
 
-    with open(file_path, 'w') as fd:
-        json.dump(json_outputs, fd, indent=4)
+    payload: dict[str, Any] = {
+        "metadata": {
+            "total_time_s": round(run_time, 3),
+            "num_prompts": len(outputs),
+        },
+        "results": results,
+    }
+    if errors:
+        payload["errors"] = errors
 
-    return success, message
+    with open(file_path, "w", encoding="utf-8") as fd:
+        json.dump(payload, fd, indent=4)
+
+    if errors:
+        error_details = "\n".join(errors)
+        msg = f"Error parsing {len(errors)} output(s):\n{error_details}"
+        return False, msg
+    return True, f"Output generated successfully in {run_time:.2f}s"

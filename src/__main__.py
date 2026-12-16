@@ -1,9 +1,10 @@
 import subprocess
 from pathlib import Path
 from argparse import ArgumentParser
-from llm_sdk import Small_LLM_Model
+from .llm_sdk import Small_LLM_Model
 from .generation import generate_response
 from .json_loader import write_to_output_file, get_prompts, get_function_data
+import time
 
 
 def launcher(definitions: str, prompt_file_path: str,
@@ -19,11 +20,13 @@ def launcher(definitions: str, prompt_file_path: str,
         return False, ("Error accessing input data, "
                        "invalid input file detected")
 
+    start_time = time.perf_counter()
     for prompt in prompts:
         outputs.append(generate_response(model, prompt, function_data,
                                          verbose))
+    run_time = time.perf_counter() - start_time
 
-    return write_to_output_file(output_file_path, outputs)
+    return write_to_output_file(output_file_path, outputs, run_time)
 
 
 def main() -> None:
