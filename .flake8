@@ -1,2 +1,2 @@
 [flake8]
-exclude = llm_sdk, .venv, .uv_cache, .hf_cache
+exclude = .venv, .uv_cache, .hf_cache
