@@ -4,6 +4,7 @@
 .uv_cache
 .hf_cache
 .mypy_cache
+.pytest_cache
 __pycache__
 
 TODO.*
