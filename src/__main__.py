@@ -1,8 +1,8 @@
 import subprocess
 from pathlib import Path
 from argparse import ArgumentParser
-from .llm_sdk.model import Small_LLM_Model
-from .generation import generate_response
+from .llm_sdk.model import Small_Language_Model
+from .generation import Simple_Decoder
 from .json_loader import write_to_output_file, get_prompts, get_function_data
 import time
 
@@ -11,7 +11,7 @@ def launcher(definitions: str, prompt_file_path: str,
              output_file_path: str, verbose: bool = False) -> tuple[bool, str]:
     """ Uses the model to generate a response to each prompt specified in the
         input file """
-    model = Small_LLM_Model("Qwen/Qwen3-0.6B")
+    model = Small_Language_Model("Qwen/Qwen3-0.6B")
     function_data = get_function_data(definitions)
     prompts = get_prompts(prompt_file_path)
     outputs = []
@@ -20,10 +20,12 @@ def launcher(definitions: str, prompt_file_path: str,
         return False, ("Error accessing input data, "
                        "invalid input file detected")
 
+    decoder = Simple_Decoder(model)
+
     start_time = time.perf_counter()
     for prompt in prompts:
-        outputs.append(generate_response(model, prompt, function_data,
-                                         verbose))
+        outputs.append(decoder.generate_response(
+            prompt, function_data, verbose))
     run_time = time.perf_counter() - start_time
 
     return write_to_output_file(output_file_path, outputs, run_time)
