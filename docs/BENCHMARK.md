@@ -1,7 +1,7 @@
 # Benchmark & Ablation Study
 Simple decoder was the first project I worked on in my journey to understanding LLMs. It was difficult, but I made a valiant effort, learned a lot, and ended up with a functional finished product. That said, after coming back to it months later I felt the need to improve some things, so here we are.
 
-While there is much to be said about the quality of the state machine I had come up with, this file will specifically cover the observations I made regarding performance, and what I did to improve it.
+This file will cover the observations I made regarding performance, and what I did to improve it.
 
 
 ## Setup
@@ -28,10 +28,9 @@ Safe to say, there was some work to be done.
 | Step | Change | Total Time | Avg / Prompt | Speedup | Valid JSON | Function choice | Content accuracy |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | 0 | Baseline (`llm_sdk`, no KV cache, Python logit masking) | 57.42s | 5.22s | 1.0x | 11/11 | 11/11 | 10/11 |
-| 1 | + KV caching (`past_key_values`) | 53.77s | 4.89s | 1.07x | 11/11 | 11/11 | 10/11 |
-| 2 | + PyTorch tensor masking & `argmax` | - | - | - | - | - | - |
-| 3 | + Single-pass prefill for fixed template chunks | - | - | - | - | - | - |
-| 4 | + Schema-constrained parameters & chat template | - | - | - | - | - | - |
+| 1 | KV caching | 53.77s | 4.89s | 1.07x | 11/11 | 11/11 | 10/11 |
+| 2 | PyTorch tensor masking | 44.85s | 4.08s | 1.28x | 11/11 | 11/11 | 10/11 |
+| 3 | Schema-driven decoder | - | - | - | - | - | - |
 
 
 ## Notes
@@ -44,3 +43,7 @@ Safe to say, there was some work to be done.
 ### Step 1 - KV Caching
 - Identical output to baseline (`11/11` valid JSON, `11/11` function choice, `10/11` content accuracy).
 - Only a **1.07x** speedup (`-3.65s`), showing that on an RTX 2060 the GPU forward pass was not the primary bottleneck — nearly all of the runtime was being spent in pure-Python logit conversion, masking, and `max()` loops.
+
+### Step 2 - PyTorch Tensor Masking & `argmax`
+- Identical output (`11/11` valid JSON, `11/11` function choice, `10/11` content accuracy), cutting **8.92s** (`53.77s` → `44.85s`, **1.28x** vs baseline).
+- Profiling the model directly revealed the next bottleneck: a 250-token prefill takes only **129.6ms**, whereas single-token decode takes **~78–86ms per forward pass** due to per-step Python/WSL2 CUDA kernel-launch overhead across 28 layers. This makes reducing the total number of forward passes (Step 3) the biggest remaining speedup.
