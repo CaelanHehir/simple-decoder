@@ -49,6 +49,8 @@ My astute observations led me to the following theories:
 | 2 | PyTorch tensor masking | 80.0s | 7.27s | 13.15x | 11/11 | 11/11 | 10/11 |
 | 3 | Schema-driven decoder | 39.9s | 3.63s | 26.30x | 11/11 | 11/11 | 10/11 |
 
+The output files can be viewed here: [before](benchmark_results/baseline/function_calls.json) / [after](benchmark_results/improved/function_calls.json)
+
 
 ## Notes
 The following notes will be based on the results found while running the project on the GPU with `device=cuda`.
