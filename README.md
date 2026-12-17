@@ -1,9 +1,7 @@
 # Simple Decoder
-
-Constrained decoding pipeline for forcing a small local LLM (`Qwen/Qwen3-0.6B`) to emit valid JSON function calls at the token level. Logit masking enforces the JSON template and valid function names, while brace-depth tracking handles parameter values.
+Constrained decoding pipeline for forcing a small local LLM (`Qwen/Qwen3-0.6B`) to emit valid JSON function calls at the token level. Logit masking enforces the JSON template, as well as valid function names & parameters.
 
 ## Quickstart
-
 **Prerequisites:** Python 3.12 and `uv`.
 
 ```bash
@@ -11,7 +9,7 @@ make install
 make run
 ```
 
-This opens an interactive CLI where you can generate function calls from the input prompts, adjust flags (functions_definition, input, output, verbose), and view the generated JSON output. Run `make lint` to check formatting and types (flake8 + mypy).
+This runs the program with the default flags. You can use `make run-interactive` to open an interactive CLI where you can easily adjust flags (functions_definition, input, output, verbose), before running the response generation. For linting, `make lint` is available to check formatting and types (flake8 + mypy).
 
 ---
 
