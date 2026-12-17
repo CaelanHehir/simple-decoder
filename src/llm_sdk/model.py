@@ -24,7 +24,9 @@ class Small_Language_Model:
 
         # Use float16 on GPUs to save VRAM
         if dtype is None:
-            dtype = torch.float16 if self._device.type in ("cuda", "mps") else torch.float32
+            dtype = (torch.float16
+                     if self._device.type in ("cuda", "mps")
+                     else torch.float32)
         self._dtype = dtype
 
         # Load tokenizer & model
@@ -56,19 +58,22 @@ class Small_Language_Model:
 
     def decode(self, ids: torch.Tensor | list[int]) -> str:
         """Convert tensor or token list into readable text."""
-        token_ids: list[int] = ids.flatten().tolist() if isinstance(ids, torch.Tensor) else ids
+        token_ids: list[int] = (ids.flatten().tolist()
+                                if isinstance(ids, torch.Tensor)
+                                else ids)
         return str(self._tokenizer.decode(token_ids, skip_special_tokens=True))
 
 
     def get_logits(self, input_ids: list[int],
                                   past_key_values: Cache | None
                                   ) -> tuple[torch.Tensor, Cache]:
-        input_tensor = torch.tensor([input_ids], device=self._device, dtype=torch.long)
+        input_tensor = torch.tensor([input_ids], device=self._device,
+                                    dtype=torch.long)
         with torch.no_grad():
             out = self._model(input_ids=input_tensor,
                               past_key_values=past_key_values,
                               use_cache=True)
-        # Get logits for the last token in the sequence for the batch (batch size 1)
+        # Get logits for the last token in the sequence for the batch
         return out.logits[0, -1], out.past_key_values
 
 
@@ -90,6 +95,7 @@ class Small_Language_Model:
         vocab: dict[int, str] = {}
         for raw_token, token_id in raw_vocab.items():
             if token_id not in special_ids:
-                vocab[token_id] = self._tokenizer.convert_tokens_to_string([raw_token])
+                vocab[token_id] = self._tokenizer.convert_tokens_to_string(
+                    [raw_token])
 
         return vocab
