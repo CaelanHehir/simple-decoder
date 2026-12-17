@@ -10,7 +10,7 @@ HF_CACHE_DIR = $(CURDIR)/$(HF_CACHE)
 HF_SETUP = HF_HOME="$(HF_CACHE_DIR)" HUGGINGFACE_HUB_CACHE="$(HF_CACHE_DIR)/hub" TRANSFORMERS_CACHE="$(HF_CACHE_DIR)/transformers"
 
 
-TRASH = $(SRC)/__pycache__ $(SRC)/llm_sdk/__pycache__ __pycache__ $(VENV) .mypy_cache data/output
+TRASH = $(SRC)/__pycache__ $(SRC)/llm_sdk/__pycache__ __pycache__ $(VENV) .mypy_cache .pytest_cache data/output
 
 MYPY_FLAGS = --strict --no-error-summary
 
@@ -23,7 +23,7 @@ BOLD = \033[1m
 SUCCESS = \033[1;92m
 RESET = \033[0m
 
-.PHONY: install run run-interactive lint debug clean cache_clean
+.PHONY: install run run-interactive test lint debug clean cache_clean
 
 install:
 	@uv sync
@@ -34,15 +34,18 @@ run:
 run-interactive:
 	@$(HF_SETUP) uv run python -m $(EXE) --interactive $(FLAGS)
 
+test:
+	@uv run pytest
+
 lint:
 	@echo "$(BOLD)Verifying project source code:$(RESET)"
 
 	@echo "$(YELLOW)Running flake8...$(RESET)"
-	@$(PYTHON) -m flake8
-	@echo "$(GREEN)No norm errors found$(RESET)"
+	@$(PYTHON) -m flake8 src tests
+	@echo "$(GREEN)No formatting errors found$(RESET)"
 
 	@echo "\n$(YELLOW)Running mypy...$(RESET)"
-	@$(PYTHON) -m mypy . $(MYPY_FLAGS)
+	@$(PYTHON) -m mypy src tests $(MYPY_FLAGS)
 	@echo "$(GREEN)No typing errors found$(RESET)"
 
 	@echo "\n$(SUCCESS)Success: no errors found in source code!$(RESET)"
@@ -57,12 +60,12 @@ clean:
 		if [ -d "$$i" ]; then \
 			echo " - Removed directory $(RED)'$$i'$(RESET)"; \
 			found=1; \
-		elif [ "$$i" ]; then \
+		elif [ -f "$$i" ]; then \
 			echo " - Removed file $(RED)'$$i'$(RESET)"; \
 			found=1; \
 		fi; \
 	done; \
-	if [ $$foundq 0 ]; then \
+	if [ $$found -eq 0 ]; then \
 		echo "$(GREEN)Nothing to clean :)$(RESET)"; \
 	fi
 	@rm -rf $(TRASH)
