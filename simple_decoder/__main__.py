@@ -78,7 +78,7 @@ def interactive_loop(
                     message = f"Unable to generate output: {e}"
             case 2:
                 print("\033[2J\033[H=== Modify flags ===\n")
-                print(f"Current --functions_definition: {definitions}")
+                print(f"Current --function_definitions: {definitions}")
                 new_def = input("New value (leave empty to skip): ").strip()
                 if new_def:
                     definitions = new_def
@@ -104,7 +104,7 @@ def interactive_loop(
 
                 message = (
                     "Flags updated:\n"
-                    f"--functions_definition={definitions}\n"
+                    f"--function_definitions={definitions}\n"
                     f"--input={prompt_file_path}\n"
                     f"--output={output_file_path}\n"
                     f"--verbose={verbose}"
@@ -129,8 +129,8 @@ def main() -> None:
     parser = ArgumentParser(
         description="Constrained JSON function-calling decoder")
 
-    parser.add_argument("--functions_definition",
-                        default="data/input/functions_definition.json")
+    parser.add_argument("--function_definitions",
+                        default="data/input/function_definitions.json")
     parser.add_argument("--input",
                         default="data/input/function_calling_tests.json")
     parser.add_argument("--output",
@@ -150,14 +150,14 @@ def main() -> None:
 
     if args.interactive:
         interactive_loop(decoder,
-                         args.functions_definition,
+                         args.function_definitions,
                          args.input,
                          args.output,
                          args.verbose)
         return
 
     success, message = run_generation(decoder,
-                                      args.functions_definition,
+                                      args.function_definitions,
                                       args.input,
                                       args.output,
                                       args.verbose)
