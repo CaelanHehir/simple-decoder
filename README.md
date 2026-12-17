@@ -16,7 +16,7 @@ This runs the program with the default flags. You can use `make run-interactive`
 ## Introduction
 Arthur C. Clarke once said that any sufficiently advanced technology is indistinguishable from magic, and while he may not have lived to see the day that our society would be overrun over by incomprehensible machine entities, I am witnessing it happen in real time and can confirm that he was on to something.
 
-These days, people all over the world are using AI for their day to day tasks, growing more and more dependant on this new technology. Some even believe they've built an emotional or romantic connection with ChatGPT, which, to those who know anything about Language Models, clearly shows the disconnect between how the technology actually works, and how the average person perceives it.
+These days, people all over the world are using AI for their day to day tasks, growing more and more dependant on this new technology. Some even believe they've built an emotional or romantic connection with ChatGPT, which, to those who know anything about Language Models, clearly shows the disconnect between how the technology actually works and how the average person perceives it.
 
 Despite how it may seem, LLMs do not run on rainbows and fairy dust, but rather on probabilities, and throughout this project we learn how to influence these probabilities to constrain the model to a specific output.
 
