@@ -1,7 +1,7 @@
 import subprocess
 from pathlib import Path
 from argparse import ArgumentParser
-from .llm_sdk.small_llm import Small_LLM_Model
+from .llm_sdk.model import Small_LLM_Model
 from .generation import generate_response
 from .json_loader import write_to_output_file, get_prompts, get_function_data
 import time
