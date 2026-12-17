@@ -1,2 +1,0 @@
-[flake8]
-exclude = .venv, .uv_cache, .hf_cache
