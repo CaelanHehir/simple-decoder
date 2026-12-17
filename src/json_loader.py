@@ -1,65 +1,90 @@
-import re
 import json
-from typing import Any
 from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ValidationError
 
 
-def load_json(file: str) -> list[dict[str, str]]:
-    """ Reads a given json file and returns its data """
+class ParameterSchema(BaseModel):
+    type: str
+
+
+class FunctionDefinition(BaseModel):
+    name: str
+    description: str = ""
+    parameters: dict[str, ParameterSchema]
+    returns: ParameterSchema
+
+
+class PromptEntry(BaseModel):
+    prompt: str
+
+
+class FunctionCallResult(BaseModel):
+    prompt: str
+    name: str
+    parameters: dict[str, Any]
+
+
+def load_json(file: str) -> list[dict[str, Any]]:
+    """Read a JSON list from disk, returning an empty list on error."""
     try:
-        with open(file, 'r') as fd:
-            data: list[dict[str, Any]] = json.load(fd)
-            return data
+        with open(file, "r", encoding="utf-8") as fd:
+            data = json.load(fd)
+        if not isinstance(data, list):
+            print(f"Error reading JSON file: expected a list in {file}")
+            return []
+        return data
     except (FileNotFoundError, json.JSONDecodeError) as e:
         print(f"Error reading JSON file: {e}")
         return []
 
 
-def format_function_definitions(data: list[dict[str, Any]]
-                                ) -> dict[str, dict[str, Any]]:
-    """ Formats the function data """
-    functions = dict()
-    for function in data:
-        content = dict()
-        content['parameters'] = function['parameters']
-        content['output'] = function['returns']
-        functions[function['name']] = content
-    return functions
-
-
 def get_function_data(file: str) -> dict[str, dict[str, Any]]:
-    """ Opens a file containing function definitions and returns its data """
-    data = load_json(file)
-    functions = format_function_definitions(data)
+    """Load and validate function definitions from a JSON file."""
+    raw = load_json(file)
+    functions: dict[str, dict[str, Any]] = {}
+    try:
+        for item in raw:
+            fn = FunctionDefinition.model_validate(item)
+            functions[fn.name] = {
+                "description": fn.description,
+                "parameters": {
+                    k: v.model_dump() for k, v in fn.parameters.items()
+                },
+                "output": fn.returns.model_dump(),
+            }
+    except ValidationError as e:
+        print(f"Invalid function definition in {file}: {e}")
+        return {}
     return functions
-
-
-def format_prompts(data: list[dict[str, Any]]) -> list[str]:
-    """ Formats the prompt data """
-    prompts = []
-    for dictionary in data:
-        prompts.append(dictionary["prompt"])
-    return prompts
 
 
 def get_prompts(file: str) -> list[str]:
-    """ Opens a file containing prompts and returns its data """
-    data = load_json(file)
-    prompts = format_prompts(data)
-    return prompts
+    """Load and validate user prompts from a JSON file."""
+    raw = load_json(file)
+    try:
+        return [PromptEntry.model_validate(item).prompt for item in raw]
+    except ValidationError as e:
+        print(f"Invalid prompt entry in {file}: {e}")
+        return []
 
 
-def write_to_output_file(file_path: str, outputs: list[str],
-                         run_time: float) -> tuple[bool, str]:
-    """ Writes the model's json object to the output file """
+def write_to_output_file(
+    file_path: str,
+    outputs: list[str],
+    run_time: float,
+) -> tuple[bool, str]:
+    """Validate and write generated function calls to a JSON file."""
     Path(file_path).parent.mkdir(parents=True, exist_ok=True)
     results: list[dict[str, Any]] = []
     errors: list[str] = []
 
     for output in outputs:
         try:
-            results.append(json.loads(output))
-        except json.JSONDecodeError:
+            validated = FunctionCallResult.model_validate_json(output)
+            results.append(validated.model_dump())
+        except ValidationError:
             errors.append(output)
 
     data: dict[str, Any] = {
@@ -77,6 +102,6 @@ def write_to_output_file(file_path: str, outputs: list[str],
 
     if errors:
         error_details = "\n".join(errors)
-        msg = f"Error parsing {len(errors)} output(s):\n{error_details}"
+        msg = f"Error validating {len(errors)} output(s):\n{error_details}"
         return False, msg
-    return True, f"Output generated successfully in {round(run_time, 3)}s"
+    return True, f"Output generated successfully in {run_time:.2f}s"
