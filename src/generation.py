@@ -29,6 +29,7 @@ class Simple_Decoder:
 
         self.logits: Tensor | None = None
         self.kv_cache: Cache | None = None
+        self.verbose: bool = False
 
         self.vocab = self.model.get_decoded_vocab()
         self.digit_tokens: list[int] = []
@@ -63,6 +64,10 @@ class Simple_Decoder:
     def reset(self) -> None:
         self.kv_cache = None
         self.logits = None
+
+    def _emit(self, text: str) -> None:
+        if self.verbose:
+            print(text, end="", flush=True)
 
     def advance(self, tokens: list[int]) -> Tensor:
         """Update logits and KV cache using the new context tokens"""
@@ -102,11 +107,13 @@ class Simple_Decoder:
             candidates = [c for c in candidates
                           if option_tokens[c][pos] == next_token]
             self.advance([next_token])
+            self._emit(self.vocab[next_token])
             pos += 1
         chosen = candidates[0]
         remaining_tokens = option_tokens[chosen][pos:]
         if remaining_tokens:
             self.advance(remaining_tokens)
+            self._emit(self.model.decode(remaining_tokens))
         return options[chosen]
 
     def generate_number(self, stop_char: str, int_only: bool = False) -> str:
@@ -135,6 +142,7 @@ class Simple_Decoder:
                 break
             # Advance model context
             self.advance([token_id])
+            self._emit(gen)
             output += gen
 
         return output
@@ -157,9 +165,11 @@ class Simple_Decoder:
                     if before:
                         output += before
                         self.add_context(before)
+                        self._emit(before)
                     break
             # Advance model context
             self.advance([token_id])
+            self._emit(gen)
             output += gen
 
         return output
@@ -169,8 +179,9 @@ class Simple_Decoder:
                           function_data: dict[str, dict[str, Any]],
                           verbose: bool = False) -> str:
         """Generate a schema-constrained JSON function call for a prompt."""
+        self.verbose = verbose
         if verbose:
-            print(f"\nPrompt: {prompt}")
+            print(f"\nPrompt: {prompt}\nOutput: ", end="", flush=True)
 
         # Setup
         self.reset()
@@ -178,6 +189,7 @@ class Simple_Decoder:
         context = self.model.format_context(system_prompt, prompt)
         prefix = '{"prompt": ' + json.dumps(prompt) + ', "name": "'
         self.add_context(context + prefix)
+        self._emit(prefix)
 
         # Choose function to call
         options = [f'{name}"' for name in function_data.keys()]
@@ -198,11 +210,13 @@ class Simple_Decoder:
 
             if param_type == "string":
                 self.add_context(chunk + '"')
+                self._emit(chunk + '"')
                 val = self.generate_string()
                 formatted_val = f'"{val}"'
                 close_prev = '"'
             else:
                 self.add_context(chunk)
+                self._emit(chunk)
                 close_prev = ""
                 if param_type == "number":
                     formatted_val = self.generate_number(stop_char,
@@ -219,14 +233,18 @@ class Simple_Decoder:
                 f"{json.dumps(param_name)}: {formatted_val}"
             )
 
+        if params:
+            self._emit(close_prev + "}}")
+        else:
+            self._emit(', "parameters": {}}')
+        if verbose:
+            print()
+
         params_json = ", ".join(param_entries)
         output = (
             '{"prompt": ' + json.dumps(prompt)
             + ', "name": ' + json.dumps(chosen_function)
             + ', "parameters": {' + params_json + "}}"
         )
-
-        if verbose:
-            print(f"Output: {output}")
 
         return output
