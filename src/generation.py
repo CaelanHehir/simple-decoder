@@ -7,6 +7,22 @@ from .json_loader import get_function_data
 from .llm_sdk.model import Small_Language_Model
 
 
+def _is_valid_json_string_chunk(text: str) -> bool:
+    """Return True if text can legally appear inside a JSON string."""
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ord(ch) < 32 or ch == '"':
+            return False
+        if ch == "\\":
+            if i + 1 >= len(text) or text[i + 1] not in '"\\/bfnrtu':
+                return False
+            i += 2
+            continue
+        i += 1
+    return True
+
+
 class Simple_Decoder:
     def __init__(self, model: Small_Language_Model) -> None:
         self.model = model
@@ -29,14 +45,18 @@ class Simple_Decoder:
                 self.minus_tokens.append(token_id)
             elif text == '.':
                 self.dot_tokens.append(token_id)
-            elif text == ',':
+            elif text.startswith(',') and text[1:].strip(" \n\r\t") == "":
                 self.comma_tokens.append(token_id)
-            elif text == '}':
+            elif text.startswith('}') and text[1:].strip(" }\n\r\t") == "":
                 self.brace_tokens.append(token_id)
-            elif text == '"':
-                self.quote_tokens.append(token_id)
-            if text and (all(ord(c) >= 32 for c in text) and
-                    ('"' not in text or text == '\\"')):
+            elif '"' in text and text != '\\"':
+                idx = text.find('"')
+                before = text[:idx]
+                after = text[idx + 1:]
+                if (_is_valid_json_string_chunk(before)
+                        and after.strip(" ,}\n\r\t") == ""):
+                    self.quote_tokens.append(token_id)
+            if text and _is_valid_json_string_chunk(text):
                 self.string_tokens.append(token_id)
         self.all_string_tokens = self.string_tokens + self.quote_tokens
 
@@ -111,7 +131,7 @@ class Simple_Decoder:
             token_id = self.select_token(allowed)
             # Decode and check if the model generated the stop character
             gen = self.vocab[token_id]
-            if gen == stop_char:
+            if gen.startswith(stop_char):
                 break
             # Advance model context
             self.advance([token_id])
@@ -129,9 +149,14 @@ class Simple_Decoder:
             token_id = self.select_token(allowed)
             gen = self.vocab[token_id]
             # Check stopping condition (unescaped quote '"')
-            if gen == '"':
-                diff = len(output) - len(output.rstrip("\\"))
+            if '"' in gen and gen != '\\"':
+                before = gen[:gen.find('"')]
+                combined = output + before
+                diff = len(combined) - len(combined.rstrip("\\"))
                 if diff % 2 == 0:
+                    if before:
+                        output += before
+                        self.add_context(before)
                     break
             # Advance model context
             self.advance([token_id])
@@ -162,7 +187,6 @@ class Simple_Decoder:
         params = list(function_data[chosen_function]["parameters"].items())
         param_entries: list[str] = []
         close_prev = ""
-
         for i, (param_name, param_info) in enumerate(params):
             param_type = param_info["type"]
             stop_char = "}" if i == len(params) - 1 else ","
