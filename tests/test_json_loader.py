@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from src.json_loader import (
+from simple_decoder.json_loader import (
     get_function_data,
     get_prompts,
     write_to_output_file,

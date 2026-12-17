@@ -3,9 +3,12 @@ from typing import Any, cast
 import torch
 from transformers import Cache, DynamicCache
 
-from src.generation import Simple_Decoder, _is_valid_json_string_chunk
-from src.json_loader import FunctionCallResult
-from src.llm_sdk.model import Small_Language_Model
+from simple_decoder.generation import (
+    Simple_Decoder,
+    _is_valid_json_string_chunk,
+)
+from simple_decoder.json_loader import FunctionCallResult
+from simple_decoder.llm_sdk.model import Small_Language_Model
 
 
 class MockModel:
