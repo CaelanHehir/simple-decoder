@@ -60,13 +60,9 @@ def write_to_output_file(file_path: str, outputs: list[str],
         try:
             results.append(json.loads(output))
         except json.JSONDecodeError:
-            fixed = re.sub(r'\\(?!["\\/bfnrtu])', r'\\\\', output)
-            try:
-                results.append(json.loads(fixed))
-            except json.JSONDecodeError:
-                errors.append(output)
+            errors.append(output)
 
-    payload: dict[str, Any] = {
+    data: dict[str, Any] = {
         "metadata": {
             "total_time_s": round(run_time, 3),
             "num_prompts": len(outputs),
@@ -74,13 +70,13 @@ def write_to_output_file(file_path: str, outputs: list[str],
         "results": results,
     }
     if errors:
-        payload["errors"] = errors
+        data["errors"] = errors
 
     with open(file_path, "w", encoding="utf-8") as fd:
-        json.dump(payload, fd, indent=4)
+        json.dump(data, fd, indent=4)
 
     if errors:
         error_details = "\n".join(errors)
         msg = f"Error parsing {len(errors)} output(s):\n{error_details}"
         return False, msg
-    return True, f"Output generated successfully in {run_time:.2f}s"
+    return True, f"Output generated successfully in {round(run_time, 3)}s"
