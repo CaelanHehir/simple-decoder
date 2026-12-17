@@ -14,9 +14,9 @@ This runs the program with the default flags. You can use `make run-interactive`
 ---
 
 ## Introduction
-Arthur C. Clarke once said that any sufficiently advanced technology is indistinguishable from magic, and while he may not have lived to see the day that our society would be overrun over by incomprehensible machine entities, I am witnessing it happen in real time and can confirm that he was on to something.
+Arthur C. Clarke once said that any sufficiently advanced technology is indistinguishable from magic, and while he may not have lived to see the day that our society would be overrun by incomprehensible machine entities, I am witnessing it happen in real time and can confirm that he was on to something.
 
-These days, people all over the world are using AI for their day to day tasks, growing more and more dependant on this new technology. Some even believe they've built an emotional or romantic connection with ChatGPT, which, to those who know anything about Language Models, clearly shows the disconnect between how the technology actually works and how the average person perceives it.
+These days, people all over the world are using AI for their day to day tasks, growing more and more dependent on this new technology. Some even believe they've built an emotional or romantic connection with ChatGPT, which, to those who know anything about Language Models, clearly shows the disconnect between how the technology actually works and how the average person perceives it.
 
 Despite how it may seem, LLMs do not run on rainbows and fairy dust, but rather on probabilities, and throughout this project we learn how to influence these probabilities to constrain the model to a specific output.
 
@@ -63,7 +63,7 @@ In practice, the model will usually add unwanted fluff to its response. Instead 
 ```bash
 Input: "Crepe"
 Desired output: "Flour, eggs, milk, butter"
-Model output: "The ingredients needed to make a crepe are: Flour, eggs, milk, and butter. First, whisk eggs and milk in a large mixing bowl. Add flower and melted butter, and continue mixing until the batter is smooth. Then pour the batter evenly into a lightly heated pan..."
+Model output: "The ingredients needed to make a crepe are: Flour, eggs, milk, and butter. First, whisk eggs and milk in a large mixing bowl. Add flour and melted butter, and continue mixing until the batter is smooth. Then pour the batter evenly into a lightly heated pan..."
 ```
 
 As you can see, language models always end up doing too much, so we need to intervene in the token generation process if we want it to follow specific rules. Right after where the model calculates the probabilities for the next token, we can look through them and see which tokens would be valid for our desired output, and which would not. We then modify the list of scores to only include the ones corresponding to allowed tokens. This way, the undesired tokens can never be chosen by the model, and we guarantee a valid output.
@@ -254,7 +254,7 @@ The output will look something like this:
 
 [Constrained Decoding explanation](https://www.aidancooper.co.uk/constrained-decoding/)
 
-[Huggingface tutorial for refence](https://huggingface.co/docs/transformers/en/llm_tutorial)
+[Huggingface tutorial for reference](https://huggingface.co/docs/transformers/en/llm_tutorial)
 
 ### AI
 Understanding what was required of me for this project and how to accomplish each task was more difficult than usual, so I used AI to help me break the project down into smaller, more achievable parts.
