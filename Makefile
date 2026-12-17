@@ -1,4 +1,4 @@
-SRC = src
+SRC = simple_decoder
 EXE = $(SRC)
 
 VENV = .venv
@@ -41,11 +41,11 @@ lint:
 	@echo "$(BOLD)Verifying project source code:$(RESET)"
 
 	@echo "$(YELLOW)Running flake8...$(RESET)"
-	@$(PYTHON) -m flake8 src tests
+	@$(PYTHON) -m flake8 $(SRC) tests
 	@echo "$(GREEN)No formatting errors found$(RESET)"
 
 	@echo "\n$(YELLOW)Running mypy...$(RESET)"
-	@$(PYTHON) -m mypy src tests $(MYPY_FLAGS)
+	@$(PYTHON) -m mypy $(SRC) tests $(MYPY_FLAGS)
 	@echo "$(GREEN)No typing errors found$(RESET)"
 
 	@echo "\n$(SUCCESS)Success: no errors found in source code!$(RESET)"
