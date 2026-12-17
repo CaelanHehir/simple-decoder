@@ -3,7 +3,6 @@ from typing import Any
 from torch import Tensor
 from transformers import Cache
 from .prompt import build_system_prompt
-from .json_loader import get_function_data
 from .llm_sdk.model import Small_Language_Model
 
 

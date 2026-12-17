@@ -1,15 +1,22 @@
 import torch
-from transformers import (AutoModelForCausalLM, AutoTokenizer, logging,
-                          PreTrainedTokenizer, PreTrainedModel, Cache)
+from transformers import (
+    AutoModelForCausalLM, AutoTokenizer, Cache,
+    PreTrainedModel, PreTrainedTokenizerBase, logging,
+)
 
 
-logging.set_verbosity_error()
+logging.set_verbosity_error()  # type: ignore[no-untyped-call]
 
 
 class Small_Language_Model:
-    def __init__(self, model_name: str = "Qwen/Qwen3-0.6B", *,
-        device: str | None = None,  dtype: torch.dtype | None = None,
-        trust_remote_code: bool = True) -> None:
+    def __init__(
+        self,
+        model_name: str = "Qwen/Qwen3-0.6B",
+        *,
+        device: str | None = None,
+        dtype: torch.dtype | None = None,
+        trust_remote_code: bool = True,
+    ) -> None:
         self._model_name = model_name
 
         # Auto-select device with priority: mps > cuda > cpu
@@ -30,8 +37,9 @@ class Small_Language_Model:
         self._dtype = dtype
 
         # Load tokenizer & model
-        self._tokenizer: PreTrainedTokenizer = AutoTokenizer.from_pretrained(
-            model_name, trust_remote_code=trust_remote_code)
+        self._tokenizer: PreTrainedTokenizerBase = (
+            AutoTokenizer.from_pretrained(
+                model_name, trust_remote_code=trust_remote_code))
 
         # Set padding token if it is not defined
         if self._tokenizer.pad_token_id is None:
@@ -43,18 +51,16 @@ class Small_Language_Model:
             dtype=self._dtype,
             trust_remote_code=trust_remote_code)
         torch.nn.Module.to(self._model, device=self._device)
-        self._model.eval()
+        torch.nn.Module.eval(self._model)
 
         # Switch to inference-only mode
         for p in self._model.parameters():
             p.requires_grad = False
 
-
     def encode(self, text: str) -> torch.Tensor:
         """Tokenise *text* and return a 2-D tensor on the target device."""
         ids = self._tokenizer.encode(text, add_special_tokens=False)
         return torch.tensor([ids], device=self._device, dtype=torch.long)
-
 
     def decode(self, ids: torch.Tensor | list[int]) -> str:
         """Convert tensor or token list into readable text."""
@@ -63,10 +69,10 @@ class Small_Language_Model:
                                 else ids)
         return str(self._tokenizer.decode(token_ids, skip_special_tokens=True))
 
-
-    def get_logits(self, input_ids: list[int],
-                                  past_key_values: Cache | None
-                                  ) -> tuple[torch.Tensor, Cache]:
+    def get_logits(self,
+                   input_ids: list[int],
+                   past_key_values: Cache | None
+                   ) -> tuple[torch.Tensor, Cache]:
         input_tensor = torch.tensor([input_ids], device=self._device,
                                     dtype=torch.long)
         with torch.no_grad():
@@ -75,7 +81,6 @@ class Small_Language_Model:
                               use_cache=True)
         # Get logits for the last token in the sequence for the batch
         return out.logits[0, -1], out.past_key_values
-
 
     def format_context(self, system_prompt: str, user_prompt: str) -> str:
         messages = [{"role": "system", "content": system_prompt},
