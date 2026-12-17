@@ -23,13 +23,16 @@ BOLD = \033[1m
 SUCCESS = \033[1;92m
 RESET = \033[0m
 
-.PHONY: install run lint debug clean cache_clean
+.PHONY: install run run-interactive lint debug clean cache_clean
 
 install:
 	@uv sync
 
 run:
 	@$(HF_SETUP) uv run python -m $(EXE) $(FLAGS)
+
+run-interactive:
+	@$(HF_SETUP) uv run python -m $(EXE) --interactive $(FLAGS)
 
 lint:
 	@echo "$(BOLD)Verifying project source code:$(RESET)"
