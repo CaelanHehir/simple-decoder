@@ -23,8 +23,8 @@ Despite how it may seem, LLMs do not run on rainbows and fairy dust, but rather 
 
 
 
-## Description
-Simple Decoder is about influencing probabilities, but what does this mean in practice? Fret not, because after spending a few days bashing my head against my computer screen, I have found the answer.
+## Overview
+Constrained decoding is about influencing probabilities, but what does this mean in practice? Fret not, because after spending a few days bashing my head against my computer screen, I have found the answer.
 
 **Large Language Models** do not understand words, despite what the name might suggest. Instead, they convert words and symbols into **tokens**. A **token** is simply a number that corresponds to a word, or a part of a word, or a symbol, or multiple symbols. For example:
 ```bash
@@ -37,7 +37,7 @@ o -> Token 514
 After tokenization: 135256, 514, 0
 ```
 
-When you "send a message" to ChatGPT, it gets added to the end of its *context*, and the whole thing is converted into tokens. Then, it goes through the list of current tokens, and calculates a score for every token in its dictionary based on how likely it is to follow the current *context*. This score is called a **logit**. The model will then choose from the highest scoring tokens, and add one to the current context. For example, if we have the context "`Hello, my`", the model might decide that the most likely word to follow this context is "`name`", so it will be added to the end, resulting in "`Hello, my name`". This process will then be repeated until it detects that a full response is generated.
+When you "send a message" to an LLM, it gets added to the end of its *context*, and the whole thing is converted into tokens. Then, it goes through the list of current tokens, and calculates a score for every token in its dictionary based on how likely it is to follow the current *context*. This score is called a **logit**. The model will then choose from the highest scoring tokens, and add one to the current context. For example, if we have the context "`Hello, my`", the model might decide that the most likely word to follow this context is "`name`", so it will be added to the end, resulting in "`Hello, my name`". This process will then be repeated until it detects that a full response is generated.
 ```bash
 Step 1:
 Context: "Hello, my"
@@ -66,7 +66,7 @@ Desired output: "Flour, eggs, milk, butter"
 Model output: "The ingredients needed to make a crepe are: Flour, eggs, milk, and butter. First, whisk eggs and milk in a large mixing bowl. Add flower and melted butter, and continue mixing until the batter is smooth. Then pour the batter evenly into a lightly heated pan..."
 ```
 
-As you can see, language models are like serial overachievers who always end up doing too much, so we need to intervene in the token generation process if we want it to follow specific rules. Right after where the model calculates the probabilities for the next token, we can look through them and see which tokens would be valid for our desired output, and which would not. We then modify the score for the unwanted tokens, setting them to - $\infty$. This way, the undesired tokens will never be chosen by the model, and we guarantee a valid output.
+As you can see, language models always end up doing too much, so we need to intervene in the token generation process if we want it to follow specific rules. Right after where the model calculates the probabilities for the next token, we can look through them and see which tokens would be valid for our desired output, and which would not. We then modify the list of scores to only include the ones corresponding to allowed tokens. This way, the undesired tokens can never be chosen by the model, and we guarantee a valid output.
 
 For this project, the desired format is a valid json object containing the given prompt, the name of a function to call, and what parameters to call it with, which should look something like this:
 ```json
