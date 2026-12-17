@@ -150,7 +150,7 @@ class Simple_Decoder:
         """Force the model to output a valid string"""
         output = ""
         allowed = self.all_string_tokens
-        # Limit the string to 128 characters at most
+        # Limit the string to 128 tokens at most
         for _ in range(128):
             # Select the next token
             token_id = self.select_token(allowed)
