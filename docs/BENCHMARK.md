@@ -16,7 +16,7 @@ For the original school project, we were required to use a provided `llm_sdk` wr
 - **No KV cache:** To predict the next token, the model computes internal Key and Value vectors for every token in the sequence so it can attend to past context. Because the wrapper wasn't caching these vectors (`past_key_values`), it had to re-run the entire context through the model from scratch on every single step, instead of only processing the newest token.
 - **Tensor conversion:** On every generation step, the SDK was converting the tensor of logits for every token in the model's vocabulary (around 150k elements) into a list, before looping over the list to convert each element to a float (they were already stored as floats). I then needed to loop through this list again to mask unwanted logits in the constrained decoding process.
 
-There were also some issues with my own code, although they did not seem too problematic for the performance at first glance:
+There were also some issues with my own code, although admittedly they did not seem too problematic to me first glance:
 - **Unnecessary work:** For deterministic parts of the JSON structure (`{"prompt": ..., "name": ` and `, "parameters": `), the loop still had the model generate the content token-by-token instead of autocompleting with the fixed tokens manually.
 - **Lax constraints:** Despite the sheer size of the evil state machine I created, it still failed to constrain parameter values to the chosen function's schema.
 - **Incomplete context:** Function descriptions from the input file were not being fed into the model, and prompts were being sent as raw text rather than using the model's chat template.
